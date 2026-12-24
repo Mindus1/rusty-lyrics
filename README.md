@@ -2,10 +2,7 @@
 
 Two lines of synced Spotify lyrics on the [WinRust](https://github.com/HuhDept/WinRust) bar: the current line in white, the next one greyed out below it.
 
-```text
- [apps]                         the line being sung  |  ^  tray   Wi-Fi  Vol   12:34
-                                  the line after it  |                         24.12.
-```
+![Two lines on the bar left of the tray: the line being sung and the next one; below, the message for a song without lyrics](screenshot.png)
 
 - New lines scroll in, the text slides out of the tray and back into it, and a ♪ sways while nobody sings.
 - After a minute of pause the text disappears until you press play.
