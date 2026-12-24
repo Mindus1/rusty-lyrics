@@ -69,14 +69,7 @@ fn publish(slot: &Mutex<Option<Lyrics>>, track: &Track, state: State) {
 }
 
 fn fetch(track: Track) {
-    std::thread::spawn(move || {
-        let state = lyrics::lrclib(&track);
-        let missing = !matches!(state, State::Synced(_));
-        publish(&LYRICS, &track, state);
-        if missing && let s @ State::Synced(_) = lyrics::lyrica(&track) {
-            publish(&LYRICS, &track, s);
-        }
-    });
+    std::thread::spawn(move || publish(&LYRICS, &track, lyrics::lrclib(&track)));
 }
 
 fn spotify(manager: &Manager) -> Option<Session> {

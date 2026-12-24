@@ -41,7 +41,7 @@ The file is `%APPDATA%\WinRust\mods\settings\rusty-lyrics.ini`.
 
 ## What it sends
 
-The song playing in Spotify is read from Windows' media controls, no Spotify account is involved. For each new song its artist, title and length go to [LRCLIB](https://lrclib.net). Only when LRCLIB has no lyrics, artist and title also go to the [Lyrica](https://github.com/Wilooper/Lyrica) server that [Equicord](https://github.com/Equicord/Equicord)'s MusicControls plugin uses. Nothing else is sent, and nothing about your music is stored.
+The song playing in Spotify is read from Windows' media controls, no Spotify account is involved. For each new song its artist, title and length go to [LRCLIB](https://lrclib.net). Nothing else is sent, and nothing about your music is stored.
 
 ## Uninstall
 
@@ -51,7 +51,7 @@ End **Rusty lyrics** in Task Manager, then delete the program and `rusty-lyrics-
 
 ```powershell
 cargo build --release
-cargo test                 # add -- --include-ignored to also ask the real lyrics services
+cargo test                 # add -- --include-ignored to also ask the real lyrics service
 ```
 
 ## License

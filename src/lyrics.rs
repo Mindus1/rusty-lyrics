@@ -58,29 +58,10 @@ pub fn parse_lrc(text: &str) -> Vec<Line> {
     out
 }
 
-/// Lyrics for a song of this length (0 or none given: unknown). Both services also have previews and live recordings, whose lines come
-/// at other times; Spotify's own cut can still be a few seconds off.
+/// Lyrics for a song of this length (0 or none given: unknown). LRCLIB also has previews and live recordings, whose lines
+/// come at other times; Spotify's own cut can still be a few seconds off.
 fn fits(song: &JsonObject, len_ms: i64) -> bool {
     len_ms == 0 || song.GetNamedNumber(h!("duration")).ok().is_none_or(|s| (s * 1000.0 - len_ms as f64).abs() <= MAX_OFF_MS)
-}
-
-pub fn parse_lyrica(json: &str, len_ms: i64) -> Vec<Line> {
-    let read = || -> Result<Vec<Line>> {
-        let song = JsonObject::Parse(&json.into())?.GetNamedObject(h!("data"))?;
-        if !fits(&song, len_ms) {
-            return Ok(Vec::new());
-        }
-        let lines = song.GetNamedArray(h!("timed_lyrics"))?;
-        (0..lines.Size()?)
-            .map(|i| {
-                let l = lines.GetObjectAt(i)?;
-                Ok(line(l.GetNamedNumber(h!("start_time"))? as i64, &l.GetNamedString(h!("text"))?.to_string()))
-            })
-            .collect()
-    };
-    let mut out = read().unwrap_or_default();
-    out.sort_by_key(|l| l.at_ms);
-    out
 }
 
 /// The artist names to look for: all of them as Spotify gives them, then only the first one.
@@ -151,16 +132,6 @@ pub fn lrclib(track: &Track) -> State {
     State::NotFound
 }
 
-/// Equicord's source. Slow when it finds nothing (12 s), so it is only asked when LRCLIB has no answer.
-pub fn lyrica(track: &Track) -> State {
-    let artist = artists(&track.artist).pop().unwrap_or_default();
-    let url = format!("https://lyrica.thororen.com/lyrics/?artist={}&song={}&timestamps=true", escape(artist), escape(&track.title));
-    match get(&url) {
-        Ok((HttpStatusCode::Ok, body)) => Some(parse_lyrica(&body, track.len_ms)).filter(|l| !l.is_empty()).map_or(State::NotFound, State::Synced),
-        _ => State::NotFound,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -179,20 +150,6 @@ mod tests {
     fn lrc_text_may_contain_brackets_and_long_minutes() {
         assert_eq!(parse_lrc("[100:00.00][Chorus] Hey\r\n"), [l(6_000_000, "[Chorus] Hey")]);
         assert!(parse_lrc("[-1:00.00]a\n[00:-5.00]b\n[999999999999999999:00.00]c\n[00:01.ä]d").is_empty());
-    }
-
-    #[test]
-    fn parses_lyrica() {
-        let ok = r#"{"status":"success","data":{"timed_lyrics":[{"text":" a ","start_time":1330},{"text":"","start_time":3000}]}}"#;
-        assert_eq!(parse_lyrica(ok, 0), [l(1330, "a"), l(3000, "♪")]);
-        assert!(parse_lyrica(r#"{"status":"error","error":{}}"#, 0).is_empty());
-        assert!(parse_lyrica(r#"{"status":"success","data":{"timed_lyrics":null}}"#, 0).is_empty());
-        assert!(parse_lyrica("not json", 0).is_empty());
-        // a live recording: its lines come at other times
-        let other = r#"{"data":{"duration":216.0,"timed_lyrics":[{"text":"a","start_time":1330}]}}"#;
-        assert!(parse_lyrica(other, 275_000).is_empty());
-        assert_eq!(parse_lyrica(other, 220_000).len(), 1);
-        assert_eq!(parse_lyrica(ok, 275_000).len(), 2); // no length given: nothing speaks against it
     }
 
     #[test]
@@ -228,11 +185,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "asks the real services"]
-    fn real_services_answer() {
+    #[ignore = "asks the real service"]
+    fn the_real_service_answers() {
         let t = |artist: &str, title: &str, len_ms| Track { artist: artist.into(), title: title.into(), len_ms };
         let queen = t("Queen", "Bohemian Rhapsody", 354_000);
-        for state in [lrclib(&queen), lyrica(&queen), lrclib(&t("Queen, Nobody", "Bohemian Rhapsody", 354_000)), lrclib(&t("Peter Fox", "Haus am See", 225_000))] {
+        for state in [lrclib(&queen), lrclib(&t("Queen, Nobody", "Bohemian Rhapsody", 354_000)), lrclib(&t("Peter Fox", "Haus am See", 225_000))] {
             assert!(matches!(&state, State::Synced(l) if l.len() > 10), "{state:?}");
         }
         // LRCLIB has this song at 216 s: 9 s off is another cut, 59 s off another recording
