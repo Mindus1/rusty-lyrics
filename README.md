@@ -17,7 +17,7 @@ Download `rusty-lyrics-setup.exe` from the [latest release](https://github.com/M
 
 The installer is not signed, so Windows SmartScreen may warn you: **More info**, then **Run anyway**. Every release is built from this repository by [GitHub Actions](.github/workflows/ci.yml).
 
-If you still have the single `rusty-lyrics.exe` of version 0.1, delete it after installing.
+If you still have the single `rusty-lyrics.exe` of version 0.1.1 or older, delete it after installing.
 
 ## Update
 

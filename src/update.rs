@@ -128,7 +128,7 @@ mod tests {
         };
         let found = Release { version: "1.2.3".into(), url: "https://x/setup".into(), sha256: "ab12".into() };
         assert_eq!(release(&json(SETUP, r#""sha256:ab12""#)), Some(found));
-        assert_eq!(release(&json("rusty-lyrics.exe", r#""sha256:ab12""#)), None); // as in 0.1
+        assert_eq!(release(&json("rusty-lyrics.exe", r#""sha256:ab12""#)), None); // as in 0.1.1
         assert_eq!(release(&json(SETUP, "null")), None); // nothing to check the file against
         assert_eq!(release(r#"{"message":"Not Found"}"#), None);
         assert_eq!(release("<html>"), None);

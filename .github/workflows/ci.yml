@@ -34,7 +34,7 @@ jobs:
           function wait($what, $test) { for ($i = 0; $i -lt 60 -and !(& $test); $i++) { sleep -Milliseconds 500 }; check $what (& $test) }
           mkdir "$env:APPDATA\WinRust" -Force | Out-Null # as if WinRust were here
 
-          # an old copy from another folder is running, as with 0.1, which had no installer
+          # an old copy from another folder is running, as with 0.1.1, which had no installer
           copy target\release\rusty-lyrics.exe $env:TEMP
           $old = Start-Process "$env:TEMP\rusty-lyrics.exe" -PassThru
           foreach ($round in "install", "update") {
@@ -57,7 +57,7 @@ jobs:
         if: github.ref_type == 'tag'
         run: |
           $version = (Get-Item target\release\rusty-lyrics.exe).VersionInfo.ProductVersion
-          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "Cargo.toml says $version: the updater would offer this release again and again" }
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "Cargo.toml says ${version}, the updater would offer this release again and again" }
           gh release create $env:GITHUB_REF_NAME target/rusty-lyrics-setup.exe --title "Rusty lyrics $env:GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

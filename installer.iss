@@ -47,7 +47,7 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/f /im rusty-lyrics.exe"; Flags: ru
 Type: files; Name: "{userappdata}\WinRust\mods\rusty-lyrics-start.txt"
 
 [Code]
-// A running program keeps its file open, and one from another folder (0.1 had no installer) keeps the new one from starting.
+// A running program keeps its file open, and one from another folder (0.1.1 had no installer) keeps the new one from starting.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Code: Integer;
