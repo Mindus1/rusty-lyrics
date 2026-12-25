@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- a sixteenth note: its two flags are the two lines on the bar, the sung one and the next one -->
+  <defs>
+    <linearGradient id="rust" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2723C"/>
+      <stop offset="1" stop-color="#B8350F"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#rust)"/>
+  <g fill="#fff">
+    <ellipse cx="88" cy="184" rx="33" ry="26" transform="rotate(-20 88 184)"/>
+    <path d="M98 69 h22 v111 h-22 z"/>
+    <rect x="98" y="56" width="110" height="26" rx="13"/>
+    <rect x="138" y="102" width="62" height="26" rx="13" opacity=".55"/>
+  </g>
+</svg>

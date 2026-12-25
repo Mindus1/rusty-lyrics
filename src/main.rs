@@ -4,6 +4,7 @@
 #![windows_subsystem = "windows"]
 
 mod lyrics;
+mod update;
 
 use lyrics::{NOTE, State, Track};
 use std::path::{Path, PathBuf};
@@ -136,9 +137,8 @@ const START: &str = "rusty-lyrics-start.txt";
 fn start_mod(exe: &Path) -> String {
     let exe = exe.display();
     format!(
-        "# Starts Rusty lyrics together with WinRust. The program writes this file itself; to uninstall, delete both.\n\
+        "# Starts Rusty lyrics together with WinRust. The program writes this file itself, uninstalling removes it.\n\
          startup Rusty lyrics = \"{exe}\"\n\
-         command Rusty lyrics: start = \"{exe}\"\n\
          command Rusty lyrics: settings = notepad.exe \"%APPDATA%\\WinRust\\mods\\{SETTINGS}\"\n"
     )
 }
@@ -444,14 +444,18 @@ extern "system" fn wndproc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT
 
 fn main() -> Result<()> {
     unsafe {
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)?;
+        CoInitializeEx(None, COINIT_MULTITHREADED).ok()?;
+        if std::env::args().nth(1).as_deref() == Some("--update") {
+            update::run(&Settings::read().map_or(String::new(), |s| s.lang));
+            return Ok(());
+        }
         // WinRust starts its mods again whenever its launcher restarts: one of us is enough
         let _one = CreateMutexW(None, false, w!("rusty-lyrics"))?;
         if GetLastError() == ERROR_ALREADY_EXISTS {
             return Ok(());
         }
         let _ = install(); // without it the program works all the same, with its defaults
-        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)?;
-        CoInitializeEx(None, COINIT_MULTITHREADED).ok()?;
         let instance = GetModuleHandleW(None)?;
         let class = w!("rusty-lyrics");
         RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(wndproc), hInstance: instance.into(), lpszClassName: class, ..Default::default() });

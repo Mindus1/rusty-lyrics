@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- the updater: the tile of icon.svg with an arrow that goes round -->
+  <defs>
+    <linearGradient id="rust" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2723C"/>
+      <stop offset="1" stop-color="#B8350F"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="url(#rust)"/>
+  <path d="M187.900 144 A62 62 0 1 1 171.800 84.200" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+  <path d="M200 60 V110 H150 Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+</svg>

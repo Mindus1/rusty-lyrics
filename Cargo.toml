@@ -1,6 +1,6 @@
 [package]
 name = "rusty-lyrics"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 description = "Two lines of synced Spotify lyrics on the WinRust bar"
 license = "MIT"
@@ -11,6 +11,7 @@ windows = { version = "0.62", features = [
     "Data_Json",
     "Foundation_Collections",
     "Media_Control",
+    "Security_Cryptography_Core",
     "Storage_Streams",
     "Web_Http",
     "Web_Http_Headers",
@@ -21,6 +22,7 @@ windows = { version = "0.62", features = [
     "Win32_System_LibraryLoader",
     "Win32_System_Threading",
     "Win32_UI_HiDpi",
+    "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ] }
 

@@ -2,7 +2,7 @@
 
 use windows::Data::Json::JsonObject;
 use windows::Foundation::Uri;
-use windows::Web::Http::{HttpClient, HttpStatusCode};
+use windows::Web::Http::{HttpClient, HttpResponseMessage, HttpStatusCode};
 use windows::core::{HSTRING, Result, h};
 
 /// Shown as the current line while nobody sings.
@@ -101,10 +101,14 @@ pub fn show(state: &State, pos_ms: i64, lang: &str) -> (String, String) {
     (one.into(), two.into())
 }
 
-fn get(url: &str) -> Result<(HttpStatusCode, String)> {
+pub fn request(url: &str) -> Result<HttpResponseMessage> {
     let client = HttpClient::new()?;
-    client.DefaultRequestHeaders()?.UserAgent()?.TryParseAdd(h!("rusty-lyrics/0.1"))?;
-    let answer = client.GetAsync(&Uri::CreateUri(&url.into())?)?.join()?;
+    client.DefaultRequestHeaders()?.UserAgent()?.TryParseAdd(&concat!("rusty-lyrics/", env!("CARGO_PKG_VERSION")).into())?;
+    client.GetAsync(&Uri::CreateUri(&url.into())?)?.join()
+}
+
+fn get(url: &str) -> Result<(HttpStatusCode, String)> {
+    let answer = request(url)?;
     Ok((answer.StatusCode()?, answer.Content()?.ReadAsStringAsync()?.join()?.to_string()))
 }
 

@@ -1,0 +1,63 @@
+# Every push is tested, built and installed once. A pushed tag v1.2.3 is released as well.
+name: ci
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["**.md", screenshot.png] # does not hold back tags
+  pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+permissions:
+  contents: write # for the release; pull requests from forks only ever read
+env:
+  CARGO_PROFILE_DEV_DEBUG: 0 # nobody debugs here: faster, and a smaller cache
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - name: Pack the installer
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp installer.iss'
+      - name: Install, update and uninstall
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $exe = "$env:LOCALAPPDATA\Programs\Rusty lyrics\rusty-lyrics.exe"
+          $start = "$env:APPDATA\WinRust\mods\rusty-lyrics-start.txt"
+          $menu = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs"
+          function check($what, $ok) { if ($ok) { "ok: $what" } else { throw "failed: $what" } }
+          function wait($what, $test) { for ($i = 0; $i -lt 60 -and !(& $test); $i++) { sleep -Milliseconds 500 }; check $what (& $test) }
+          mkdir "$env:APPDATA\WinRust" -Force | Out-Null # as if WinRust were here
+
+          # an old copy from another folder is running, as with 0.1, which had no installer
+          copy target\release\rusty-lyrics.exe $env:TEMP
+          $old = Start-Process "$env:TEMP\rusty-lyrics.exe" -PassThru
+          foreach ($round in "install", "update") {
+            $setup = Start-Process target\rusty-lyrics-setup.exe "/VERYSILENT /SUPPRESSMSGBOXES" -PassThru
+            check "$round ends well" ($setup.WaitForExit(60000) -and $setup.ExitCode -eq 0)
+            check "$round ends the program that was running" ($old.WaitForExit(5000))
+            wait "$round starts the new one" { (Get-Process rusty-lyrics -ErrorAction Ignore).Path -eq $exe }
+            wait "$round makes WinRust start it" { (Test-Path $start) -and (Get-Content $start -Raw).Contains("startup Rusty lyrics = `"$exe`"") }
+            $old = Get-Process rusty-lyrics
+          }
+
+          $link = (New-Object -ComObject WScript.Shell).CreateShortcut("$menu\Rusty lyrics update.lnk")
+          check "the updater is in the Start menu" ($link.TargetPath -eq $exe -and $link.Arguments -eq "--update" -and $link.IconLocation -eq "$exe,1")
+          check "the program is in the Start menu" (Test-Path "$menu\Rusty lyrics.lnk")
+          check "both have an icon" ([Drawing.Icon]::ExtractIcon($exe, 0, 32) -and [Drawing.Icon]::ExtractIcon($exe, 1, 32))
+
+          & "$(Split-Path $exe)\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES
+          wait "nothing is left" { !(Get-Process rusty-lyrics -ErrorAction Ignore) -and !(Test-Path (Split-Path $exe)) -and !(Test-Path $start) -and !(Test-Path "$menu\Rusty lyrics*.lnk") }
+      - name: Release
+        if: github.ref_type == 'tag'
+        run: |
+          $version = (Get-Item target\release\rusty-lyrics.exe).VersionInfo.ProductVersion
+          if ("v$version" -ne $env:GITHUB_REF_NAME) { throw "Cargo.toml says $version: the updater would offer this release again and again" }
+          gh release create $env:GITHUB_REF_NAME target/rusty-lyrics-setup.exe --title "Rusty lyrics $env:GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

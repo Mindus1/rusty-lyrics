@@ -1,4 +1,4 @@
-# Rusty lyrics
+# <img src="assets/icon.svg" width="40" align="top" alt=""> Rusty lyrics
 
 Two lines of synced Spotify lyrics on the [WinRust](https://github.com/HuhDept/WinRust) bar: the current line in white, the next one greyed out below it.
 
@@ -13,10 +13,15 @@ Two lines of synced Spotify lyrics on the [WinRust](https://github.com/HuhDept/W
 
 You need Windows 10 or 11, WinRust with its bar, and the Spotify desktop app.
 
-1. Download `rusty-lyrics.exe` from the [latest release](https://github.com/Mindus1/rusty-lyrics/releases/latest) and put it in a folder where it can stay.
-2. Start it once. From then on WinRust starts it at sign-in.
+Download `rusty-lyrics-setup.exe` from the [latest release](https://github.com/Mindus1/rusty-lyrics/releases/latest) and run it. It needs no administrator, and from then on WinRust starts the program at sign-in.
 
-The program is not signed, so Windows SmartScreen may warn you: **More info**, then **Run anyway**. Every release is built from this repository by [GitHub Actions](.github/workflows/release.yml).
+The installer is not signed, so Windows SmartScreen may warn you: **More info**, then **Run anyway**. Every release is built from this repository by [GitHub Actions](.github/workflows/ci.yml).
+
+If you still have the single `rusty-lyrics.exe` of version 0.1, delete it after installing.
+
+## Update
+
+Press Alt+Space, type `Rusty lyrics update` and press Enter. If there is a newer version, it asks before installing it.
 
 ## Settings
 
@@ -38,18 +43,21 @@ The file is `%APPDATA%\WinRust\mods\settings\rusty-lyrics.ini`.
 
 ## What it sends
 
-The song playing in Spotify is read from Windows' media controls, no Spotify account is involved. For each new song its artist, title and length go to [LRCLIB](https://lrclib.net). Nothing else is sent, and nothing about your music is stored.
+The song playing in Spotify is read from Windows' media controls, no Spotify account is involved. For each new song its artist, title and length go to [LRCLIB](https://lrclib.net). The updater asks GitHub for the latest release, only when you start it. Nothing else is sent, and nothing about your music is stored.
 
 ## Uninstall
 
-End **Rusty lyrics** in Task Manager, then delete the program and `rusty-lyrics-start.txt` in `%APPDATA%\WinRust\mods`.
+Windows Settings, **Apps**, **Installed apps**, **Rusty lyrics**. Your settings file stays.
 
 ## Build
 
 ```powershell
 cargo build --release
-cargo test                 # add -- --include-ignored to also ask the real lyrics service
+cargo test                 # add -- --include-ignored to also ask LRCLIB and GitHub
+iscc installer.iss         # packs target\rusty-lyrics-setup.exe, needs Inno Setup 6.7
 ```
+
+To release, raise the version in `Cargo.toml` and push a tag with the same number, such as `v1.2.3`. CI does the rest.
 
 ## License
 

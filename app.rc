@@ -1,6 +1,10 @@
+// VERSION and the numbers come from Cargo.toml through build.rs
+1 ICON "assets/icon.ico"
+2 ICON "assets/update.ico"
+
 1 VERSIONINFO
-FILEVERSION 0,1,1,0
-PRODUCTVERSION 0,1,1,0
+FILEVERSION MAJOR,MINOR,PATCH,0
+PRODUCTVERSION MAJOR,MINOR,PATCH,0
 {
     BLOCK "StringFileInfo"
     {
@@ -8,8 +12,8 @@ PRODUCTVERSION 0,1,1,0
         {
             VALUE "FileDescription", "Rusty lyrics\0"
             VALUE "ProductName", "Rusty lyrics\0"
-            VALUE "FileVersion", "0.1.1\0"
-            VALUE "ProductVersion", "0.1.1\0"
+            VALUE "FileVersion", VERSION
+            VALUE "ProductVersion", VERSION
             VALUE "OriginalFilename", "rusty-lyrics.exe\0"
         }
     }
