@@ -1,5 +1,12 @@
 # <img src="assets/icon.svg" width="40" align="top" alt=""> Rusty lyrics
 
+> [!IMPORTANT]
+> **This repository is deprecated and archived: Rusty lyrics is part of [WinRust](https://github.com/HuhDept/WinRust) now.**
+>
+> It comes with WinRust's bar in the first release after v0.8.9, with new features and WinRust's own updates. Its code lives in [`plugins/rusty-lyrics`](https://github.com/HuhDept/WinRust/tree/main/plugins/rusty-lyrics) there, and that is the place for issues and ideas, too.
+>
+> Once you have that release, uninstall this program (Windows Settings, **Apps**, **Installed apps**), then press Alt+Space and run `Rusty lyrics: on`. Your settings are kept. Until then version 0.1.2 from here goes on working.
+
 Two lines of synced Spotify lyrics on the [WinRust](https://github.com/HuhDept/WinRust) bar: the current line in white, the next one greyed out below it.
 
 ![Two lines on the bar left of the tray: the line being sung and the next one; below, the message for a song without lyrics](screenshot.png)
